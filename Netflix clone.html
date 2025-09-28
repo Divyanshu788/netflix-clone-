@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netflix Clone with Hover Popups</title>
+<style>
+* {margin:0; padding:0; box-sizing:border-box;}
+body {font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color:#141414; color:white; overflow-x:hidden;}
+
+/* Header */
+.header {position: fixed; top:0; width:100%; background:linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 100%); z-index:1000; padding:20px 4%;}
+.nav {display:flex; justify-content:space-between; align-items:center;}
+.nav-left {display:flex; align-items:center; gap:40px;}
+.logo img {height:40px;}
+.nav-links {display:flex; gap:25px; list-style:none;}
+.nav-links a {color:white; text-decoration:none; font-size:14px;}
+.nav-links a:hover {color:#b3b3b3;}
+.nav-right {display:flex; align-items:center; gap:20px;}
+.search-icon,.notifications,.profile {width:24px;height:24px; cursor:pointer;}
+
+/* Hero */
+.hero {height:100vh; background:linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://wallpapercave.com/wp/wp12130683.jpg?w=1920&h=1080&fit=crop'); background-size:cover; background-position:center; display:flex; align-items:center; padding-left:4%;}
+.hero-title {font-size:48px; font-weight:bold; margin-bottom:20px; line-height:1.2;}
+.hero-description {font-size:18px; line-height:1.6; margin-bottom:30px; color:#e5e5e5;}
+.hero-buttons {display:flex; gap:15px;}
+.btn {padding:12px 32px; border:none; border-radius:6px; font-size:16px; font-weight:bold; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:8px; transition: opacity 0.3s;}
+.btn-play {background-color:white; color:black;}
+.btn-info {background-color: rgba(109,109,110,0.7); color:white;}
+.btn:hover {opacity:0.8;}
+
+/* Content */
+.content {padding:0 4%; margin-top:-100px; position:relative; z-index:10;}
+.row {margin-bottom:50px;}
+.row-title {font-size:24px; font-weight:bold; margin-bottom:20px;}
+.movie-grid {display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:8px;}
+
+/* Movie Card */
+.movie-card {position:relative; border-radius:8px; overflow:hidden; cursor:pointer; background:#333;}
+.movie-card img {width:100%; display:block; border-radius:6px; transition:transform 0.3s;}
+.movie-card:hover img {transform: scale(1.05);}
+
+/* Hover Popup */
+.movie-popup {position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(20,20,20,0.95); color:white; padding:10px; opacity:0; pointer-events:none; transition:opacity 0.3s; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;}
+.movie-card:hover .movie-popup {opacity:1; pointer-events:auto;}
+.movie-popup img {width:150px; border-radius:6px; margin-bottom:10px;}
+.movie-popup h3 {font-size:16px; margin-bottom:5px;}
+.movie-popup p {font-size:12px; color:#b3b3b3; line-height:1.4;}
+
+/* Featured row adjustment */
+.featured-row .movie-card {aspect-ratio:2/3;}
+.featured-row .movie-grid {grid-template-columns:repeat(auto-fill, minmax(250px,1fr));}
+
+/* Footer */
+.footer {background-color:#000; padding:40px 4%; margin-top:80px;}
+.footer-links {display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:20px; margin-bottom:30px;}
+.footer-links a {color:#737373; text-decoration:none; font-size:13px; display:block; margin-bottom:10px;}
+.footer-bottom {color:#737373; font-size:13px;}
+/* Responsive */
+@media(max-width:768px){.nav-links{display:none;}.hero-title{font-size:32px;}.hero-description{font-size:16px;}.movie-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}.featured-row .movie-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));}.hero-buttons{flex-direction:column; align-items:flex-start;}}
+@media(max-width:480px){.header{padding:15px 4%;}.hero-title{font-size:28px;}.btn{padding:10px 24px; font-size:14px;}.movie-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));}}
+</style>
+</head>
+<body>
+<header class="header">
+<nav class="nav">
+<div class="nav-left">
+<a href="#" class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix Logo"></a>
+<ul class="nav-links">
+<li><a href="#">Home</a></li>
+<li><a href="#">TV Shows</a></li>
+<li><a href="#">Movies</a></li>
+<li><a href="#">New & Popular</a></li>
+<li><a href="#">My List</a></li>
+<li><a href="#">Browse by Languages</a></li>
+</ul>
+</div>
+<div class="nav-right">
+<div class="search-icon">
+<img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Magnifying_glass_icon.svg" alt="Search" style="width:24px; height:24px; cursor:pointer;">
+</div>
+<div class="notifications">🔔</div>
+<div class="profile">👤</div>
+</div>
+</nav>
+</header>
+
+<section class="hero">
+<div class="hero-content">    
+<h1 class="hero-title">Alice In Boderland</h1>
+<p class="hero-description">“A gamer and his friends are trapped in a deserted Tokyo, forced to play deadly games to survive.”</p>
+<div class="hero-buttons">
+<a href="#" class="btn btn-play">▶ Play</a>
+<a href="#" class="btn btn-info">ℹ More Info</a>
+</div>
+</div>
+</section>
+
+<main class="content">
+<!-- Trending Now -->
+<section class="row">
+<h2 class="row-title">Trending Now</h2>
+<div class="movie-grid">
+
+<!-- Trending Movies/Shows -->
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg" alt="Wednesday">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg" alt="Wednesday Poster">
+<h3>Wednesday</h3>
+<p>Comedy, Horror, Mystery. A teenage girl navigates life at a peculiar academy and uncovers dark secrets.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskD.jpg" alt="Stranger Things">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskD.jpg" alt="Stranger Things Poster">
+<h3>Stranger Things</h3>
+<p>Sci-Fi, Horror, Drama. Strange occurrences happen in Hawkins when a young boy disappears.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/6RrseODZo2e66XOzC1XMzMuecnf.jpg" alt="The Watcher">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/6RrseODZo2e66XOzC1XMzMuecnf.jpg" alt="The Watcher Poster">
+<h3>The Watcher</h3>
+<p>Crime, Drama, Mystery. A family moves into their dream home but is stalked by a mysterious figure.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/f2PVrphK0u81ES256lw3oAZuF3x.jpg" alt="Dahmer">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/f2PVrphK0u81ES256lw3oAZuF3x.jpg" alt="Dahmer Poster">
+<h3>Dahmer</h3>
+<p>Crime, Biography, Drama. A serial killer's story, examining his crimes and psyche.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/vDGr1YdrlfbU9wxTOdpf3zChmv9.jpg" alt="Glass Onion">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/vDGr1YdrlfbU9wxTOdpf3zChmv9.jpg" alt="Glass Onion Poster">
+<h3>Glass Onion</h3>
+<p>Comedy, Crime, Mystery. Detective investigates a new murder involving a tech billionaire.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/tegBpjM5ODoYoM1NjaiHVLEA0QM.jpg" alt="Enola Holmes 2">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/tegBpjM5ODoYoM1NjaiHVLEA0QM.jpg" alt="Enola Holmes 2 Poster">
+<h3>Enola Holmes 2</h3>
+<p>Adventure, Crime, Mystery. Sherlock Holmes’ sister takes on a dangerous new case.</p>
+</div>
+</div>
+
+</div>
+</section>
+
+<!-- Netflix Originals -->
+<section class="row featured-row">
+<h2 class="row-title">Netflix Originals</h2>
+<div class="movie-grid">
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/dDlEmu3EZ0Pgg93K2SVNLCjCSvE.jpg" alt="Squid Game">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/dDlEmu3EZ0Pgg93K2SVNLCjCSvE.jpg" alt="Squid Game Poster">
+<h3>Squid Game</h3>
+<p>Action, Drama, Thriller. Contestants compete in deadly children's games for a cash prize.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/cZ0d3rtvXPVvuiX22sP79K3Hmjz.jpg" alt="The Witcher">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/cZ0d3rtvXPVvuiX22sP79K3Hmjz.jpg" alt="The Witcher Poster">
+<h3>The Witcher</h3>
+<p>Action, Adventure, Drama. A monster hunter struggles with destiny and politics in a dark fantasy world.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg" alt="Money Heist">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg" alt="Money Heist Poster">
+<h3>Money Heist</h3>
+<p>Action, Crime, Mystery. A criminal mastermind plans the perfect heist with a team of specialists.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/luoKpgVwi1E5nQsi7W0UuKHu2Rq.jpg" alt="Bridgerton">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/luoKpgVwi1E5nQsi7W0UuKHu2Rq.jpg" alt="Bridgerton Poster">
+<h3>Bridgerton</h3>
+<p>Drama, Romance. Gossip, scandals, and love in Regency-era London.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/original/d5NXSklXo0qyIYkgV94XAgMIckC.jpg" alt="Dune">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/original/d5NXSklXo0qyIYkgV94XAgMIckC.jpg" alt="Dune Poster">
+<h3>Dune</h3>
+<p>“A gifted young man journeys to a dangerous desert planet to secure his family’s future — and discovers a destiny far greater than he ever imagined.”</p>
+</div>
+</div>
+
+<div class="movie-card">
+  <img src="https://image.tmdb.org/t/p/w500/apbrbWs8M9lyOpJYU5WXrpFbk1Z.jpg" alt="Dark">
+  <div class="movie-popup">
+    <img src="https://image.tmdb.org/t/p/w500/apbrbWs8M9lyOpJYU5WXrpFbk1Z.jpg" alt="Dark Poster">
+    <h3>Dark</h3>
+    <p>Sci-Fi, Mystery, Thriller. A small German town’s secrets unravel across time after a child goes missing.</p>
+  </div>
+</div>
+
+</div>
+</section>
+
+<!-- Popular Movies -->
+<section class="row">
+<h2 class="row-title">Popular Movies</h2>
+<div class="movie-grid">
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/lAXONuqg41NwUMuzMiFvicDET9Y.jpg" alt="Red Notice">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/lAXONuqg41NwUMuzMiFvicDET9Y.jpg" alt="Red Notice Poster">
+<h3>Red Notice</h3>
+<p>Action, Comedy, Thriller. An Interpol agent tracks the world's most wanted art thief.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/5Eom3JsXgQlCj6QIsGCwXkX7wyH.jpg" alt="The Gray Man">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/5Eom3JsXgQlCj6QIsGCwXkX7wyH.jpg" alt="The Gray Man Poster">
+<h3>The Gray Man</h3>
+<p>Action, Thriller. A CIA operative uncovers dark secrets while being hunted by an assassin.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/38PkhBGRQtmVx2drvPik3F42qHO.jpg" alt="The Haunting of Hill House">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/38PkhBGRQtmVx2drvPik3F42qHO.jpg" alt="The Haunting of Hill House">
+<h3>The Haunting of Hill House</h3>
+<p>“A family confronts haunting memories and terrifying events tied to their old home, Hill House.”</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/wFjboE0aFZNbVOF05fzrka9Fqyx.jpg" alt="The Adam Project">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/wFjboE0aFZNbVOF05fzrka9Fqyx.jpg" alt="The Adam Project Poster">
+<h3>The Adam Project</h3>
+<p>Action, Adventure, Comedy. A time-traveling pilot teams up with his younger self to save the future.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/th4E1yqsE8DGpAseLiUrI60Hf8V.jpg" alt="Don't Look Up">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/th4E1yqsE8DGpAseLiUrI60Hf8V.jpg" alt="Don't Look Up Poster">
+<h3>Don't Look Up</h3>
+<p>Comedy, Drama, Sci-Fi. Two astronomers try to warn humanity about an approaching comet.</p>
+</div>
+</div>
+
+<div class="movie-card">
+  <img src="https://image.tmdb.org/t/p/w500/7gKI9hpEMcZUQpNgKrkDzJpbnNS.jpg" alt="Extraction 2">
+  <div class="movie-popup">
+    <img src="https://image.tmdb.org/t/p/w500/7gKI9hpEMcZUQpNgKrkDzJpbnNS.jpg" alt="Extraction 2 Poster">
+    <h3>Extraction 2</h3>
+    <p>Action, Thriller. A black ops mercenary must rescue his captive from deadly forces.</p>
+  </div>
+</div>
+
+</div>
+</section>
+
+<!-- TV Shows -->
+<section class="row">
+<h2 class="row-title">TV Shows</h2>
+<div class="movie-grid">
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/scZlQQYnDVlnpxFTxaIv2g0BWnL.jpg" alt="The Umbrella Academy">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/scZlQQYnDVlnpxFTxaIv2g0BWnL.jpg" alt="The Umbrella Academy Poster">
+<h3>The Umbrella Academy</h3>
+<p>Action, Adventure, Comedy. A dysfunctional family of adopted superpowered siblings reunites to solve a mystery.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/ekZobS8isE6mA53RAiGDG93hBxL.jpg" alt="Lucifer">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/ekZobS8isE6mA53RAiGDG93hBxL.jpg" alt="Lucifer Poster">
+<h3>Lucifer</h3>
+<p>Crime, Drama, Fantasy. Lucifer Morningstar abandons Hell to run a nightclub in Los Angeles.</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/rTmal9fDbwh5F0waol2hq35U4ah.jpg" alt="Narcos">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/rTmal9fDbwh5F0waol2hq35U4ah.jpg" alt="Narcos">
+<h3>Narcos</h3>
+<p>“The rise and fall of Pablo Escobar and the Medellín cartel, told through law enforcement and cartel perspectives.”</p>
+</div>
+</div>
+
+<div class="movie-card">
+  <img src="https://image.tmdb.org/t/p/w500/ovDgO2LPfwdVRfvScAqo9aMiIW.jpg" alt="Outer Banks">
+  <div class="movie-popup">
+    <img src="https://image.tmdb.org/t/p/w500/ovDgO2LPfwdVRfvScAqo9aMiIW.jpg" alt="Outer Banks Poster">
+    <h3>Outer Banks</h3>
+    <p>Action, Adventure, Drama. Teens hunt for treasure while battling rival groups and family secrets.</p>
+  </div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/hKWxWjFwnMvkWQawbhvC0Y7ygQ8.jpg" alt="House of Cards">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/hKWxWjFwnMvkWQawbhvC0Y7ygQ8.jpg" alt="House of Cards">
+<h3>House of Cards</h3>
+<p>“A ruthless politician and his equally ambitious wife stop at nothing to seize power in Washington, D.C.”</p>
+</div>
+</div>
+
+<div class="movie-card">
+<img src="https://image.tmdb.org/t/p/w500/rGfGfgL2pEPCfhIvqHXieXFn7gp.jpg" alt="Bird Box">
+<div class="movie-popup">
+<img src="https://image.tmdb.org/t/p/w500/rGfGfgL2pEPCfhIvqHXieXFn7gp.jpg" alt="Bird Box Poster">
+<h3>Bird Box</h3>
+<p>“A mother and her children must navigate a post-apocalyptic world blindfolded to escape unseen deadly forces.”</p>
+</div>
+</div>
+
+</div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+<div class="footer-content">
+<div class="footer-links">
+<div>
+<a href="#">FAQ</a>
+<a href="#">Investor Relations</a>
+<a href="#">Privacy</a>
+<a href="#">Speed Test</a>
+</div>
+<div>
+<a href="#">Help Center</a>
+<a href="#">Jobs</a>
+<a href="#">Cookie Preferences</a>
+<a href="#">Legal Notices</a>
+</div>
+<div>
+<a href="#">Account</a>
+<a href="#">Ways to Watch</a>
+<a href="#">Corporate Information</a>
+<a href="#">Only on Netflix</a>
+</div>
+<div>
+<a href="#">Media Center</a>
+<a href="#">Terms of Use</a>
+<a href="#">Contact Us</a>
+</div>
+</div>
+<div class="footer-bottom">
+<p>© 2025 Netflix, Inc. (Clone)</p>
+</div>
+</div>
+</footer>
+</body>
+</html> 
